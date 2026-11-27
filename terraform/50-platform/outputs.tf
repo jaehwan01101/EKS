@@ -13,3 +13,7 @@ output "ebs_csi_role_arn" {
 output "loki_role_arn" {
   value = aws_iam_role.loki.arn
 }
+
+output "grafana_role_arn" {
+  value = aws_iam_role.grafana.arn
+}

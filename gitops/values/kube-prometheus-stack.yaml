@@ -63,3 +63,18 @@ grafana:
       memory: 256Mi
     limits:
       memory: 512Mi
+  # Prometheus 외에 Grafana 가 읽을 곳. 보는 곳을 Grafana 하나로 모은다.
+  # uid 는 고정한다. 대시보드(gitops/monitoring/dashboard-logs.yaml)가 이 uid 로 데이터 소스를 찾는다.
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      uid: loki
+      access: proxy # 브라우저가 아니라 Grafana 서버가 대신 질문한다 (클러스터 안 주소라서)
+      url: http://loki.monitoring.svc.cluster.local:3100
+    - name: CloudWatch
+      type: cloudwatch
+      uid: cloudwatch
+      access: proxy
+      jsonData:
+        authType: default # 접근 키 없이 Pod Identity 자격 증명을 쓴다 (Terraform 50-platform/grafana.tf)
+        defaultRegion: ap-northeast-2

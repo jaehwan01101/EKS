@@ -1,0 +1,386 @@
+# 예약 서비스 한 화면 대시보드. Grafana 옆의 보조 컨테이너가 grafana_dashboard: "1" 라벨을 보고 자동으로 불러온다.
+# 데이터 소스는 uid 로 찾는다: prometheus(차트 기본), loki, cloudwatch (values/kube-prometheus-stack.yaml).
+# 영역: ALB(CloudWatch) → 앱(Prometheus 지표 + Loki 로그) → 쿠버네티스(Loki 이벤트). 모두 같은 시간축이다.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-reservation-overview
+  labels:
+    grafana_dashboard: "1"
+data:
+  reservation-overview.json: |
+    {
+      "uid": "reservation-overview",
+      "title": "예약 서비스: ALB · 앱 · 쿠버네티스",
+      "tags": [
+        "reservation",
+        "logs"
+      ],
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "version": 1,
+      "editable": true,
+      "refresh": "30s",
+      "time": {
+        "from": "now-1h",
+        "to": "now"
+      },
+      "description": "한 시간축에서 ALB 지표(CloudWatch), 앱 지표(Prometheus), 앱 로그와 쿠버네티스 이벤트(Loki)를 함께 본다.",
+      "panels": [
+        {
+          "id": 1,
+          "type": "row",
+          "title": "ALB (CloudWatch, 1분 합계)",
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "panels": []
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "ALB 요청 수",
+          "description": "ALB 가 받은 요청 수 (1분 합계). 복원으로 ALB 가 바뀌면 이전 ALB 는 데이터 없음으로 남는다.",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "region": "default",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "RequestCount",
+              "dimensions": {
+                "LoadBalancer": "*"
+              },
+              "matchExact": false,
+              "statistic": "Sum",
+              "period": "60",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "id": "",
+              "expression": "",
+              "label": "요청 수"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 1
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "ALB 오류: ALB 가 만든 503 / 앱이 낸 5xx",
+          "description": "ELB_503 은 ALB 가 직접 만든 응답(앱 지표에 안 보임). Target_5XX 는 앱이 낸 응답.",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "region": "default",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "HTTPCode_ELB_503_Count",
+              "dimensions": {
+                "LoadBalancer": "*"
+              },
+              "matchExact": false,
+              "statistic": "Sum",
+              "period": "60",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "id": "",
+              "expression": "",
+              "label": "ALB 가 만든 503"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "region": "default",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "HTTPCode_Target_5XX_Count",
+              "dimensions": {
+                "LoadBalancer": "*"
+              },
+              "matchExact": false,
+              "statistic": "Sum",
+              "period": "60",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "id": "",
+              "expression": "",
+              "label": "앱이 낸 5xx"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 1
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 4,
+          "type": "row",
+          "title": "앱 (Prometheus 지표, Loki 로그)",
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 9
+          },
+          "panels": []
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "앱 요청 수 / 5xx (초당)",
+          "description": "앱이 처리한 요청. ALB 가 만든 503 은 앱까지 오지 않으므로 여기에 없다.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"reservation\"}[1m]))",
+              "legendFormat": "요청/초"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"reservation\", status=~\"5..\"}[1m])) or vector(0)",
+              "legendFormat": "5xx/초"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 10
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "type": "timeseries",
+          "title": "예약 결과 (1분당 건수)",
+          "description": "앱 로그의 action 필드: reservation.created / conflict / cancelled",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "queryType": "range",
+              "legendFormat": "{{action}}",
+              "expr": "sum by (action) (count_over_time({app=\"reservation\", container=\"app\"} | json | action=~`reservation.*` [1m]))"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 10
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 7,
+          "type": "logs",
+          "title": "앱 로그: ERROR / WARN",
+          "description": "JSON 로그의 log.level 이 ERROR 또는 WARN 인 줄",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{app=\"reservation\", container=\"app\"} | json | log_level=~`ERROR|WARN`",
+              "queryType": "range"
+            }
+          ],
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 18
+          },
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "sortOrder": "Descending",
+            "enableLogDetails": true
+          }
+        },
+        {
+          "id": 8,
+          "type": "row",
+          "title": "쿠버네티스 (Loki 이벤트)",
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 27
+          },
+          "panels": []
+        },
+        {
+          "id": 9,
+          "type": "logs",
+          "title": "reservation 네임스페이스 이벤트",
+          "description": "배포 전환, 파드 생성/종료, 헬스체크 실패. 클러스터에서는 약 1시간 뒤 사라지지만 Loki 에는 7일 남는다.",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "expr": "{job=\"kubernetes-events\", namespace=\"reservation\"} | json | line_format `{{.type}} {{.reason}} {{.kind}}/{{.name}}: {{.msg}}`",
+              "queryType": "range"
+            }
+          ],
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 28
+          },
+          "options": {
+            "showTime": true,
+            "wrapLogMessage": true,
+            "sortOrder": "Descending",
+            "enableLogDetails": true
+          }
+        }
+      ]
+    }
