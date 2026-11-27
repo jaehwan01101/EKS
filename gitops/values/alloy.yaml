@@ -1,0 +1,73 @@
+# Alloy 1개(Deployment)가 쿠버네티스 API 로 모든 파드의 로그와 이벤트를 읽는다.
+# DaemonSet(노드마다 1개)으로 두면 이벤트를 노드 수만큼 중복 수집한다. 노드 2대 규모라 1개로 충분하다.
+# 노드 디스크(/var/log/pods)를 마운트하지 않으므로 hostPath 권한이 필요 없다.
+controller:
+  type: deployment
+  replicas: 1
+
+alloy:
+  # 수집 구성 요소 중 GA 가 아닌 것이 있어도 실행되도록 한 단계 낮춘다 (기본값 generally-available).
+  stabilityLevel: public-preview
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  configMap:
+    content: |
+      // 1. 클러스터의 모든 파드를 찾는다.
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      // 2. Loki 에서 검색할 라벨을 붙인다. 라벨은 값의 종류가 적은 것만 둔다.
+      //    예약 코드 같은 값은 라벨이 아니라 로그 본문(JSON 필드)에 있다.
+      discovery.relabel "pods" {
+        targets = discovery.kubernetes.pods.targets
+
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app"]
+          target_label  = "app"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+          separator     = "/"
+          target_label  = "job"
+        }
+      }
+
+      // 3. 파드 로그를 읽는다.
+      loki.source.kubernetes "pods" {
+        targets    = discovery.relabel.pods.output
+        forward_to = [loki.write.default.receiver]
+      }
+
+      // 4. 쿠버네티스 이벤트를 읽는다. 이벤트는 약 1시간 뒤 클러스터에서 사라지므로 Loki 에 남긴다.
+      loki.source.kubernetes_events "events" {
+        job_name   = "kubernetes-events"
+        log_format = "json"
+        forward_to = [loki.write.default.receiver]
+      }
+
+      // 5. Loki 로 보낸다.
+      loki.write "default" {
+        endpoint {
+          url = "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+        }
+        external_labels = {
+          cluster = "reservation",
+        }
+      }
