@@ -1,0 +1,70 @@
+# Loki 단일 바이너리 구성. 노드 2대 규모라 구성 요소를 나누지 않고 파드 1개로 돌린다.
+# 로그 본문은 S3 에 저장되므로 파드나 클러스터를 지워도 남는다.
+deploymentMode: SingleBinary
+
+loki:
+  # 테넌트(조직) 구분을 쓰지 않는다. 켜 두면 모든 요청에 X-Scope-OrgID 헤더가 필요하다.
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1 # 파드가 1개이므로 복제하지 않는다
+  schemaConfig:
+    configs:
+      - from: "2026-11-01" # 이 날짜부터 아래 형식으로 저장한다. 바꾸려면 새 항목을 추가한다(기존 항목 수정 금지)
+        store: tsdb
+        object_store: s3
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
+  storage:
+    type: s3
+    bucketNames:
+      chunks: reservation-loki-485634019077 # Terraform 10-foundation 출력 loki_bucket_name
+      ruler: reservation-loki-485634019077
+    s3:
+      region: ap-northeast-2
+      # 접근 키를 두지 않는다. Pod Identity 가 임시 자격 증명을 준다.
+  limits_config:
+    retention_period: 168h # 7일
+  compactor:
+    retention_enabled: true # retention_period 가 지난 로그를 S3 에서 지운다
+    delete_request_store: s3
+
+singleBinary:
+  replicas: 1
+  # 아직 S3 로 올라가지 않은 최근 로그(WAL)를 담는 디스크. emptyDir 이면 Loki 파드가 재시작할 때 최대 몇 시간치 로그를 잃는다.
+  # StatefulSet 이 지워지면 이 PVC 도 지워진다(차트 기본값 whenDeleted: Delete).
+  persistence:
+    enabled: true
+    storageClass: gp3
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+# 단일 바이너리이므로 나머지 구성 요소는 0개로 둔다.
+backend:
+  replicas: 0
+read:
+  replicas: 0
+write:
+  replicas: 0
+
+# 캐시(memcached)는 기본값이 메모리를 수 GB 요청한다. 이 규모에는 필요 없다.
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+
+# nginx 게이트웨이를 두지 않는다. Grafana 와 Alloy 는 loki.monitoring.svc:3100 으로 바로 접근한다.
+gateway:
+  enabled: false
+
+# 시험용 구성 요소는 끈다.
+lokiCanary:
+  enabled: false
+test:
+  enabled: false

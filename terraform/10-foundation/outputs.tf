@@ -23,3 +23,12 @@ output "origin_certificate_arn" {
 output "ecr_repository_urls" {
   value = { for name, repo in aws_ecr_repository.this : name => repo.repository_url }
 }
+
+output "loki_bucket_name" {
+  description = "Loki 로그 저장 버킷. 50-platform(권한)과 gitops/values/loki.yaml 이 이 이름을 쓴다."
+  value       = aws_s3_bucket.loki.bucket
+}
+
+output "loki_bucket_arn" {
+  value = aws_s3_bucket.loki.arn
+}

@@ -8,10 +8,21 @@ data "terraform_remote_state" "eks" {
   }
 }
 
+# 10-foundation 이 만든 Loki 버킷을 읽는다.
+data "terraform_remote_state" "foundation" {
+  backend = "s3"
+  config = {
+    bucket = var.state_bucket
+    key    = "10-foundation/terraform.tfstate"
+    region = var.region
+  }
+}
+
 data "aws_caller_identity" "current" {}
 
 locals {
-  cluster_name = data.terraform_remote_state.eks.outputs.cluster_name
+  cluster_name    = data.terraform_remote_state.eks.outputs.cluster_name
+  loki_bucket_arn = data.terraform_remote_state.foundation.outputs.loki_bucket_arn
 }
 
 # Pod Identity 신뢰 정책. EKS 의 Pod Identity 서비스(pods.eks.amazonaws.com)만 이 역할을 맡을 수 있다.

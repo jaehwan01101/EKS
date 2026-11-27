@@ -1,0 +1,32 @@
+# Loki: 로그 저장소. 수집기(Alloy)가 보낸 로그를 S3 에 저장하고, Grafana 가 여기서 검색한다.
+# S3 접근 권한은 Terraform 50-platform/loki.tf 의 Pod Identity (서비스 어카운트 monitoring/loki).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: loki
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  sources:
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: loki
+      targetRevision: "7.6.0"
+      helm:
+        releaseName: loki
+        valueFiles:
+          - $values/gitops/values/loki.yaml
+    - repoURL: https://github.com/jaehwan01101/EKS.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
