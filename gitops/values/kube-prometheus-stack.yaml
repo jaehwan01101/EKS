@@ -43,6 +43,35 @@ alertmanager:
         memory: 32Mi
       limits:
         memory: 128Mi
+  # 클러스터 안 알람(지연 SLO, 중복 예약)을 CloudWatch 알람과 같은 길로 보낸다: SNS → Amazon Q(Chatbot) → Slack.
+  # SNS 발행 권한은 Terraform 70-alerts/alertmanager.tf 의 Pod Identity. 접근 키를 두지 않는다.
+  # 차트 기본 알림 규칙(쿠버네티스 일반 경고 수십 개)은 Slack 으로 보내지 않는다: service="reservation" 라벨이 붙은 우리 SLO 알람만 보낸다.
+  config:
+    route:
+      receiver: "null"
+      group_by: ["alertname"]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      routes:
+        - receiver: slack-via-sns
+          matchers:
+            - service = "reservation"
+    receivers:
+      - name: "null"
+      - name: slack-via-sns
+        sns_configs:
+          - topic_arn: arn:aws:sns:ap-northeast-2:485634019077:reservation-alerts # Terraform 70-alerts 출력 alerts_topic_arn
+            sigv4:
+              region: ap-northeast-2
+            subject: reservation alert # SNS 제목은 100자 제한. Slack 표시는 아래 message 가 한다
+            message: '{{ template "chatbot.message" . }}'
+            send_resolved: true
+  # Chatbot 은 정해진 형식의 메시지만 Slack 에 표시한다 (CloudWatch 알람 형식 또는 아래 "custom" 형식).
+  # 주의: 알람 summary 에는 큰따옴표를 쓰지 않는다 (JSON 이 깨진다).
+  templateFiles:
+    chatbot.tmpl: |-
+      {{ define "chatbot.message" }}{"version":"1.0","source":"custom","content":{"textType":"client-markdown","title":"{{ if eq .Status "firing" }}[발생]{{ else }}[해결]{{ end }} {{ .CommonLabels.alertname }}","description":"{{ range .Alerts }}{{ .Annotations.summary }} (대응 절차: {{ .Annotations.runbook }})\n{{ end }}"}}{{ end }}
 
 prometheusOperator:
   resources:

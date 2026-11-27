@@ -1,0 +1,40 @@
+# 클러스터 안의 데이터(Prometheus 지표)로만 판정할 수 있는 SLO 알람.
+# 가용성 SLO 와 외부 접속 알람은 클러스터 밖(CloudWatch, Terraform 70-alerts)에 있다. 클러스터가 죽어도 울려야 하기 때문이다.
+# service="reservation" 라벨이 있어야 Alertmanager 가 Slack(SNS)으로 보낸다. summary 에 큰따옴표를 쓰지 않는다.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: reservation-slo
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  groups:
+    - name: reservation-slo
+      rules:
+        # 지연 SLO: 예약 요청의 95% 가 1초 이내. 5분 동안 p95 가 1초를 넘으면 위반이다.
+        # 요청이 거의 없을 때(초당 0.05건 미만)는 판정하지 않는다.
+        - alert: ReservationLatencySLOBreach
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(http_server_requests_seconds_bucket{namespace="reservation", uri="/api/reservations", method="POST"}[5m]))
+            ) > 1
+            and
+            sum(rate(http_server_requests_seconds_count{namespace="reservation", uri="/api/reservations", method="POST"}[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: critical
+            service: reservation
+          annotations:
+            summary: 예약 요청 p95 응답 시간이 1초를 넘었다 (SLO 95% 1초 이내)
+            runbook: docs/runbook-alerts.md 지연
+
+        # 정확성 SLO: 같은 좌석 중복 예약 0건. DB 고유 제약이 중복을 막은 순간 = 앱 잠금에 구멍이 있다는 뜻.
+        # 사용자에게는 409 로 안전하게 실패했지만, 원인을 조사해야 하므로 1건이라도 바로 알린다.
+        - alert: DuplicateReservationBlocked
+          expr: increase(reservation_events_total{result="duplicate_blocked"}[5m]) > 0
+          labels:
+            severity: critical
+            service: reservation
+          annotations:
+            summary: DB 고유 제약이 중복 예약을 막았다. 좌석 잠금 로직을 조사해야 한다
+            runbook: docs/runbook-alerts.md 정확성
