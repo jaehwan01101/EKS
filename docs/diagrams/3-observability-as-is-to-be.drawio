@@ -1,0 +1,198 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="페이지-1" id="2RMWi1L6A0vD1nG4PgA2">
+    <mxGraphModel dx="1573" dy="1085" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;" value="관측 구조 비교: AS-IS → TO-BE (로그 중앙화와 알람 적용 후)" vertex="1">
+          <mxGeometry height="40" width="1500" x="20" as="geometry" />
+        </mxCell>
+        <mxCell id="A" parent="1" style="swimlane;startSize=40;fontSize=18;fontStyle=1;fillColor=#F7F8FA;strokeColor=#D5DAE1;html=1;" value="1. AS-IS: 파편화 및 휘발성 관측 구조" vertex="1">
+          <mxGeometry height="780" width="520" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="a_cf" parent="A" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;labelPerimeter=1;" value="CloudFront" vertex="1">
+          <mxGeometry height="60" width="60" x="50" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="a_cfnote" parent="A" style="text;html=1;fontSize=14;align=left;verticalAlign=middle;fontColor=#5A626E;" value="(접근 로그 꺼짐)" vertex="1">
+          <mxGeometry height="30" width="140" x="200" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="a_alb" parent="A" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.application_load_balancer;labelPerimeter=1;" value="AWS ALB" vertex="1">
+          <mxGeometry height="60" width="60" x="50" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="a_albnote" parent="A" style="text;html=1;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;fontColor=#C9302C;" value="⚠ 접근 로그 꺼짐" vertex="1">
+          <mxGeometry height="30" width="150" x="125" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="a_cw" parent="A" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;labelPerimeter=1;" value="CloudWatch 지표&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;(콘솔 따로 접속)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="350" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="a_spring" parent="A" style="image;aspect=fixed;html=1;fontSize=14;image=https://app.diagrams.net/img/lib/azure2/compute/Azure_Spring_Cloud.svg;verticalLabelPosition=bottom;verticalAlign=top;labelPerimeter=1;" value="Spring App" vertex="1">
+          <mxGeometry height="60" width="60" x="50" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="a_stdout" parent="A" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FDECEC;strokeColor=#EBA3A3;" value="&lt;b&gt;표준 출력 (stdout)&lt;/b&gt;&lt;br&gt;예약, 취소 로그 없음 / 남는 로그 적음&lt;br&gt;파드 삭제 시 소멸 / CLI로 조회" vertex="1">
+          <mxGeometry height="70" width="260" x="230" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="a_prom" parent="A" style="image;aspect=fixed;html=1;fontSize=14;image=https://app.diagrams.net/img/lib/azure2/other/Prometheus.svg;verticalLabelPosition=bottom;verticalAlign=top;labelPerimeter=1;" value="Prometheus" vertex="1">
+          <mxGeometry height="60" width="60" x="50" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="a_graf" parent="A" style="image;aspect=fixed;html=1;fontSize=14;image=https://app.diagrams.net/img/lib/azure2/other/Grafana.svg;verticalLabelPosition=bottom;verticalAlign=top;labelPerimeter=1;" value="Grafana&lt;br&gt;(앱 지표만)" vertex="1">
+          <mxGeometry height="53" width="68" x="330" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="ae1" edge="1" parent="A" source="a_cf" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#8A94A6;labelBackgroundColor=default;defaultLabelBackgroundColor=page;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="a_cfnote" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ae2" edge="1" parent="A" source="a_cf" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="a_alb" value="호출">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ae3" edge="1" parent="A" source="a_alb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="a_cw" value="지표 (1분)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ae4" edge="1" parent="A" source="a_alb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;defaultLabelBackgroundColor=page;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="a_spring" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ae5" edge="1" parent="A" source="a_spring" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;defaultLabelBackgroundColor=page;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="a_stdout" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ae6" edge="1" parent="A" source="a_spring" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="a_prom" value="앱 지표">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ae7" edge="1" parent="A" source="a_prom" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.44166666666666665;entryX=0;entryY=0.5;" target="a_graf" value="앱 지표">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="B" parent="1" style="swimlane;startSize=40;fontSize=18;fontStyle=1;fillColor=#F6F9FF;strokeColor=#D5DAE1;html=1;" value="2. TO-BE: 보는 곳은 Grafana 하나, 알람은 클러스터 밖" vertex="1">
+          <mxGeometry height="780" width="960" x="560" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="b_cluster" parent="B" style="rounded=1;arcSize=2;dashed=1;fillColor=none;strokeColor=#147EBA;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=14;fontStyle=1;fontColor=#147EBA;html=1;" value="EKS 클러스터 (클러스터가 멈추면 함께 멈춤)" vertex="1">
+          <mxGeometry height="430" width="600" x="20" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="b_outside" parent="B" style="rounded=1;arcSize=2;dashed=1;fillColor=none;strokeColor=#8A94A6;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=14;fontStyle=1;fontColor=#5A626E;html=1;" value="클러스터 밖 (클러스터가 멈춰도 동작)" vertex="1">
+          <mxGeometry height="690" width="290" x="650" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="b_cf" parent="B" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;labelPerimeter=1;" value="CloudFront" vertex="1">
+          <mxGeometry height="60" width="60" x="60" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="b_alb" parent="B" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.application_load_balancer;labelPerimeter=1;" value="AWS ALB" vertex="1">
+          <mxGeometry height="60" width="60" x="60" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="b_acclog" parent="B" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelPerimeter=1;" value="S3 접근 로그&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;요청 한 건씩, 30일&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="250" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="b_athena" parent="B" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.athena;labelPerimeter=1;" value="Athena&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;SQL로 깊이 조회&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="450" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="b_spring" parent="B" style="image;aspect=fixed;html=1;fontSize=14;image=https://app.diagrams.net/img/lib/azure2/compute/Azure_Spring_Cloud.svg;verticalLabelPosition=bottom;verticalAlign=top;labelPerimeter=1;" value="Spring App" vertex="1">
+          <mxGeometry height="60" width="60" x="60" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b_k8s" parent="B" style="shape=image;html=1;fontSize=14;verticalAlign=top;verticalLabelPosition=bottom;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/carbon-icons/1/Logo_Kubernetes.svg;labelPerimeter=1;" value="쿠버네티스 이벤트" vertex="1">
+          <mxGeometry height="50" width="50" x="255" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b_graf" parent="B" style="image;aspect=fixed;html=1;fontSize=14;image=https://app.diagrams.net/img/lib/azure2/other/Grafana.svg;verticalLabelPosition=bottom;verticalAlign=top;labelPerimeter=1;" value="&lt;b&gt;Grafana&lt;/b&gt;&lt;br&gt;(한 화면 조회)" vertex="1">
+          <mxGeometry height="53" width="68" x="500" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b_alloy" parent="B" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#F2F4F7;strokeColor=#B8C0CC;" value="&lt;b&gt;수집기 (Alloy)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;모든 파드 로그, 이벤트&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="160" x="200" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="b_loki" parent="B" style="shape=cylinder3;whiteSpace=wrap;html=1;fontSize=14;fillColor=#FFF0E5;strokeColor=#F0B48A;boundedLbl=1;size=8;" value="&lt;b&gt;Loki&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;로그 검색&lt;/font&gt;" vertex="1">
+          <mxGeometry height="66" width="110" x="420" y="474" as="geometry" />
+        </mxCell>
+        <mxCell id="b_prom" parent="B" style="image;aspect=fixed;html=1;fontSize=14;image=https://app.diagrams.net/img/lib/azure2/other/Prometheus.svg;verticalLabelPosition=bottom;verticalAlign=top;labelPerimeter=1;" value="Prometheus" vertex="1">
+          <mxGeometry height="60" width="60" x="60" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="b_am" parent="B" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#FDECEC;strokeColor=#EBA3A3;" value="&lt;b&gt;Alertmanager&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;지연, 중복 예약 알람&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="160" x="200" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="b_r53" parent="B" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.route_53;labelPerimeter=1;" value="Route 53&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;외부 접속 검사 (30초)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="770" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b_cw" parent="B" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;labelPerimeter=1;" value="CloudWatch&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;지표, 가용성 알람&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="690" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="b_sns" parent="B" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;labelPerimeter=1;" value="SNS" vertex="1">
+          <mxGeometry height="60" width="60" x="850" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="b_slack" parent="B" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#F4EDF6;strokeColor=#4A154B;" value="&lt;b&gt;Slack #alerts&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;알람마다 대응 절차서&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="120" x="810" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="b_s3" parent="B" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=14;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;labelPerimeter=1;" value="S3&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Loki 로그 7일 보관&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="720" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="be1" edge="1" parent="B" source="b_cf" target="b_alb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="요청">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be2" edge="1" parent="B" source="b_alb" target="b_spring" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="요청">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be3" edge="1" parent="B" source="b_cf" target="b_acclog" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="접근 로그">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be4" edge="1" parent="B" source="b_alb" target="b_acclog" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="접근 로그">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be21" edge="1" parent="B" source="b_acclog" target="b_athena" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="조회">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be5" edge="1" parent="B" source="b_cf" target="b_cw" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="5xx 비율">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be6" edge="1" parent="B" source="b_alb" target="b_cw" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="요청 수, 503">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be7" edge="1" parent="B" source="b_r53" target="b_cf" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;dashed=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" value="API 호출">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be8" edge="1" parent="B" source="b_r53" target="b_cw" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="상태">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be9" edge="1" parent="B" source="b_cw" target="b_sns" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="알람">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be10" edge="1" parent="B" source="b_sns" target="b_slack" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be11" edge="1" parent="B" source="b_cw" target="b_graf" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="지표 조회">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be12" edge="1" parent="B" source="b_spring" target="b_prom" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="앱 지표 (30초)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be13" edge="1" parent="B" source="b_prom" target="b_graf" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be14" edge="1" parent="B" source="b_prom" target="b_am" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="알람 판정">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be15" edge="1" parent="B" source="b_am" target="b_sns" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="같은 경로">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be16" edge="1" parent="B" source="b_spring" target="b_alloy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="JSON 로그">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be17" edge="1" parent="B" source="b_k8s" target="b_alloy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be18" edge="1" parent="B" source="b_alloy" target="b_loki" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be19" edge="1" parent="B" source="b_loki" target="b_graf" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="로그 조회">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be20" edge="1" parent="B" source="b_loki" target="b_s3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8A94A6;labelBackgroundColor=default;fontSize=12;orthogonalLoop=1;jettySize=auto;" value="저장">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
